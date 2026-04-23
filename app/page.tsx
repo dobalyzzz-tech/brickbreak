@@ -1,65 +1,107 @@
-import Image from "next/image";
+'use client';
+import { useState } from 'react';
+import Game from '@/components/Game';
 
 export default function Home() {
+  const [name, setName] = useState('');
+  const [started, setStarted] = useState(false);
+  const [volume, setVolume] = useState(0.3);
+
+  if (started) return <Game name={name} volume={volume} setVolume={setVolume} onRestart={() => setStarted(false)} />;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex',
+      flexDirection: 'column',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: 20,
+      background: 'linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%)',
+      color: '#2d3436',
+      fontFamily: '"Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+    }}>
+      <div style={{
+        background: 'rgba(255, 255, 255, 0.9)',
+        padding: '40px',
+        borderRadius: '24px',
+        boxShadow: '0 10px 25px rgba(0,0,0,0.05)',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        backdropFilter: 'blur(10px)',
+        width: 'min(400px, 90vw)'
+      }}>
+        <h1 style={{
+          fontSize: 'clamp(24px, 5vw, 36px)',
+          fontWeight: '800',
+          marginBottom: '20px',
+          background: 'linear-gradient(to right, #4facfe 0%, #00f2fe 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent'
+        }}>INU 벽돌깨기</h1>
+
+        <img src="/Mascot.jpg" alt="Mascot" style={{
+          width: '180px',
+          height: '180px',
+          objectFit: 'cover',
+          borderRadius: '50%',
+          marginBottom: '24px',
+          boxShadow: '0 8px 16px rgba(0,0,0,0.1)',
+          border: '4px solid #fff'
+        }} />
+
+        <input
+          value={name} onChange={(e) => setName(e.target.value)}
+          placeholder="이름을 입력하세요"
+          style={{
+            padding: '14px 20px',
+            fontSize: '16px',
+            borderRadius: '12px',
+            border: '1px solid #dfe6e9',
+            width: '100%',
+            outline: 'none',
+            transition: 'border-color 0.2s',
+            boxSizing: 'border-box'
+          }}
+          onFocus={(e) => e.target.style.borderColor = '#4facfe'}
+          onBlur={(e) => e.target.style.borderColor = '#dfe6e9'}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+
+        <button
+          disabled={!name.trim()}
+          onClick={() => setStarted(true)}
+          style={{
+            marginTop: '20px',
+            padding: '14px 40px',
+            fontSize: '18px',
+            fontWeight: '600',
+            borderRadius: '12px',
+            background: name.trim() ? 'linear-gradient(to right, #4facfe 0%, #00f2fe 100%)' : '#b2bec3',
+            color: '#fff',
+            border: 'none',
+            cursor: name.trim() ? 'pointer' : 'not-allowed',
+            transition: 'transform 0.2s, box-shadow 0.2s',
+            boxShadow: name.trim() ? '0 4px 15px rgba(79, 172, 254, 0.4)' : 'none',
+            width: '100%'
+          }}
+          onMouseEnter={(e) => name.trim() && (e.currentTarget.style.transform = 'translateY(-2px)')}
+          onMouseLeave={(e) => name.trim() && (e.currentTarget.style.transform = 'translateY(0)')}
+        >게임 시작</button>
+
+        <div style={{ marginTop: '24px', display: 'flex', alignItems: 'center', gap: '12px', width: '100%' }}>
+          <span style={{ fontSize: '14px', fontWeight: '500', color: '#636e72' }}>🔊 볼륨</span>
+          <input
+            type="range" min={0} max={1} step={0.05} value={volume}
+            onChange={(e) => setVolume(parseFloat(e.target.value))}
+            style={{ flex: 1, cursor: 'pointer' }}
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
+
+      <p style={{ position: 'fixed', bottom: 20, fontSize: '12px', color: '#636e72', fontWeight: '500' }}>
+        건설환경공학 202502079 권도현
+      </p>
     </div>
   );
 }
